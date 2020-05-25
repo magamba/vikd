@@ -18,10 +18,10 @@ python train.py --arch mlp \
                 --lr 0.01 \
                 --lr-step 100 \
                 --lr-decay 0.1 \
-                --weight_decay 5e-4 \
+                --weight-decay 5e-4 \
                 --seed 42 \
-                --snapshot_every 10 \
-                --snapshot_all_until 10 \
+                --snapshot-every 10 \
+                --snapshot-all-until 10 \
                 --train-acc
 
 conda deactivate
