@@ -126,7 +126,7 @@ def train(model, end_epoch, train_loader, optimizer, criterion, scheduler, devic
     
     if scheduler is not None:
       scheduler.step()
-      writer.add_scalar('Lr', scheduler.get_lr()[0], epoch)
+      writer.add_scalar('Lr', scheduler.get_last_lr()[0], epoch)
       
     if (epoch < snapshot_all_until) or ((epoch +1) % snapshot_every == 0) or ((epoch +1) == end_epoch):
       top1_acc, top5_acc = 0, 0

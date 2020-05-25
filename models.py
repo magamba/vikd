@@ -18,13 +18,15 @@ MLPOutputs.__annotations__ = {'logits': torch.Tensor, 'h1': Optional[torch.Tenso
 # for backwards compatibility
 _MLPOutputs = MLPOutputs
 
-def load_model(model_name, classes=10, **kwargs):
+def load_model(model_name, classes=10, intermediate=False, **kwargs):
   """Load the specified architecture for CIFAR10
   
     Args:
       model_name: architecture type
       classes: number of predicted classes
   """
+  if intermediate:
+    kwargs['intermediate'] = True
   
   if model_name == 'mlp':
     net = mlp(classes, input_dim=3072, width=4096, bottleneck_dim=1024, batchnorm=False, **kwargs)
@@ -50,7 +52,6 @@ def mlp(num_classes, input_dim, width, bottleneck_dim, batchnorm, **kwargs):
   """
   if batchnorm:
     kwargs = {'batchnorm' : True}
-  kwargs['intermediate'] = False
   return MLP(input_dim, num_classes, width, bottleneck_dim, **kwargs)
   
 
