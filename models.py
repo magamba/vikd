@@ -25,8 +25,7 @@ def load_model(model_name, classes=10, intermediate=False, **kwargs):
       model_name: architecture type
       classes: number of predicted classes
   """
-  if intermediate:
-    kwargs['intermediate'] = True
+  kwargs['intermediate'] = intermediate
   
   if model_name == 'mlp':
     net = mlp(classes, input_dim=3072, width=4096, bottleneck_dim=1024, batchnorm=False, **kwargs)
@@ -100,7 +99,7 @@ class BasicLinear(nn.Module):
 
 class MLP(nn.Module):
 
-  def __init__(self, input_dim, num_classes=10, width=4096, bottleneck=1024, intermediate=True, init_weights=True, **kwargs):
+  def __init__(self, input_dim, num_classes=10, width=4096, bottleneck=1024, intermediate=False, init_weights=True, **kwargs):
     super(MLP, self).__init__()
     kwargs.pop('intermediate', None)
     self.intermediate = intermediate
