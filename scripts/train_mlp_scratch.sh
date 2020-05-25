@@ -2,6 +2,7 @@
 
 cd /home/matteo/vikd
 
+source "/home/matteo/anaconda3/etc/profile.d/conda.sh"
 conda activate pytorch-latest
 
 python train.py --arch mlp \
