@@ -1,2 +1,1 @@
-# vikd
-Variational Information for Knowledge Distillation
+# Variational Information for Knowledge Distillation
