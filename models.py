@@ -112,7 +112,7 @@ class MLP(nn.Module):
     if init_weights:
       for m in self.modules():
         if isinstance(m, nn.Linear):
-          nn.init.normal_(m.weight, 1)
+          nn.init.normal_(m.weight, 0.01)
           nn.init.normal_(m.bias, 0)
         elif isinstance(m, nn.BatchNorm1d):
           nn.init.constant_(m.weight, 1)
