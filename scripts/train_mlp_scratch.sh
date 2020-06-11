@@ -6,11 +6,9 @@ source "/home/matteo/anaconda3/etc/profile.d/conda.sh"
 conda activate pytorch-latest
 
 for seed in {42..44}; do
-  python train.py --arch mlp \
+  python train.py --arch mlp_bn \
                   --dataset cifar10 \
                   --augmentation \
-                  --split 0.2 \
-                  --split-seed 42 \
                   --shuffle \
                   --cuda \
                   --workers 4 \
