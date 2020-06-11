@@ -19,7 +19,6 @@ def print_model_config(args, logger_name='train'):
   logger = logging.getLogger(logger_name)
   
   model_config_str = "\nModel configuration: \n"+ \
-                   "\t pretrained: {} \n".format(args.pretrained or 'no') + \
                    "\t seed: {}\n".format(args.seed or 'random') + \
                    "\t architecture: {}\n".format(args.arch) + \
                    "\t dataset: {}\n".format(args.dataset) + \
