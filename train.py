@@ -64,6 +64,7 @@ def get_writer(args, tb_logdir):
   writer.add_text('Optimizer',args.optimizer,0) # optimizer
   writer.add_text('Momentum',str(args.momentum),0) # momentum
   writer.add_text('Weight decay',str(args.weight_decay),0) # weight decay
+  writer.add_text('L1 regularization',str(args.l1),0) # L1 regularization
   writer.add_text('Max epochs', str(args.epochs), 0) # epochs
   writer.add_text('Start epoch', str(args.start_epoch), 0) # start epoch
   lr_policy = "lr rescaled by {} after {} epochs".format(args.lr_decay, args.lr_step)
@@ -78,7 +79,7 @@ def get_writer(args, tb_logdir):
     writer.add_text('Class subsample seed', str(args.class_sample_seed), 0) # class subsample seed
   return writer
 
-def train(model, end_epoch, train_loader, optimizer, criterion, scheduler, device, snapshot_dirname, start_epoch=0, snapshot_every=0, val_loader=None, kill_plateaus=False, best_acc1=0, writer=None, snapshot_all_until=0, filename='net', train_acc=False):
+def train(model, end_epoch, train_loader, optimizer, criterion, scheduler, device, snapshot_dirname, start_epoch=0, snapshot_every=0, val_loader=None, kill_plateaus=False, best_acc1=0, writer=None, snapshot_all_until=0, filename='net', train_acc=False, l1_reg=0.):
   """Train the specified model according to user options.
   
     Args:
@@ -110,7 +111,10 @@ def train(model, end_epoch, train_loader, optimizer, criterion, scheduler, devic
       optimizer.zero_grad()
       x, target = x.to(device, non_blocking=True), target.to(device, non_blocking=True)
       out = model(x)
-      loss = criterion(out, target)
+      if l1_reg > 0.:
+        loss = criterion(out, target) + scores.compute_regularization_loss(model, l1_reg, l1=True)
+      else:
+        loss = criterion(out, target)
       avg_loss = avg_loss * 0.99 + loss.item() * 0.01
       epoch_loss += loss.item()
       loss.backward()
@@ -253,7 +257,9 @@ def main(args):
     return
     
   if args.eval_regularization_loss:
-    regularization_loss = scores.compute_regularization_loss(net, args.weight_decay)
+    l1_reg = args.l1 > 0.
+    reg_coef = args.l1 if l1_reg else args.weight_decay
+    regularization_loss = scores.compute_regularization_loss(net, reg_coef, l1=l1_reg)
     utils.print_regularization_loss_epoch(args.epochs, regularization_loss)
     writer.add_scalar('Regularization loss', regularization_loss, args.epochs)
     writer.close()
@@ -275,7 +281,7 @@ def main(args):
                     device, snapshot_dirname=snapshot_dir, start_epoch=start_epoch, 
                     snapshot_every=args.snapshot_every, val_loader=val_loader, 
                     kill_plateaus=args.kill_plateaus, best_acc1=best_acc1, 
-                    writer=writer, snapshot_all_until=args.snapshot_all_until, filename=args.arch, train_acc=args.train_acc)
+                    writer=writer, snapshot_all_until=args.snapshot_all_until, filename=args.arch, train_acc=args.train_acc, l1_reg=args.l1)
   if test_loader is not None:
     val_loss, top1_acc, top5_acc = scores.evaluate(net, test_loader, criterion, device, topk=(1,5))
     utils.print_val_loss(args.epochs, val_loss, top1_acc, top5_acc)
@@ -352,6 +358,8 @@ def get_arg_parser():
   parser.add_argument("--lr-decay", type=float, default=0., help="The decay factor of the learning rate decay [default = off].")
   # weight decay
   parser.add_argument("--weight-decay", type=float, default=1e-4, help="The weight decay coefficient [default = 1e-4].")
+  # l1 regularization
+  parser.add_argument("--l1", type=float, default=0., help="The L1 regularization coefficient [default = 0.].")
   # momentum for sgd
   parser.add_argument("--momentum", type=float, default=0.9, help="The momentum coefficient for SGD [default = 0.9].")
   # override hyperparameters
