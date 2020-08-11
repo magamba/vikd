@@ -80,6 +80,13 @@ if [ -f "$filename" ]; then
     nclasses="0"
     overfitting="padding/"
     noise=""
+  elif [[ "$overfitting" == "sparse" ]]; then
+    dataset=$(echo $filename | cut -d '_' -f3)
+    arch="mlp_bn"
+    nseeds=$(cat $filename | cut -d '/' -f 6 | sort -u | wc -l)
+    nclasses="0"
+    overfitting="sparse/"
+    noise=""
   elif [[ "$overfitting" == "fullyconnected" ]]; then
     dataset=$(echo $filename | cut -d '_' -f2)
     arch=$(echo $filename | cut -d '_' -f3)

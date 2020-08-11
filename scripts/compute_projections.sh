@@ -76,6 +76,15 @@ while IFS= read -r filename; do
       log="torchvision_"
       classes=""
       nclasses="0"
+    elif [[ "$exp" == "sparse" ]]; then
+      dataset=$(echo $filename | cut -d '/' -f4)
+      arch=$(echo $filename | cut -d '/' -f5)
+      seed=$(echo $filename | cut -d '/' -f6)
+      overfitting="sparse/"
+      noise=""
+      log="sparse_"
+      classes=""
+      nclasses="0"
     elif [[ "$exp" == "fullyconnected" ]]; then
       dataset=$(echo $filename | cut -d '/' -f4)
       arch=$(echo $filename | cut -d '/' -f5)

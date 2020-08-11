@@ -10,6 +10,9 @@ conda activate pytorch-latest
 for seed in {42..44}; do
   python train.py --arch mlp_bn \
                   --dataset cifar10 \
+                  --models './models/sparse' \
+                  --tb-logdir './tensorboard/sparse' \
+                  --log 'train_sparse.log' \
                   --augmentation \
                   --shuffle \
                   --cuda \
@@ -20,7 +23,7 @@ for seed in {42..44}; do
                   --lr-step 100 \
                   --lr-decay 0.1 \
                   --weight-decay 0 \
-                  --l1 5e-4 \
+                  --l1 1e-5 \
                   --seed $seed \
                   --snapshot-every 10 \
                   --snapshot-all-until 10 \
